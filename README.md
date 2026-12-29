@@ -323,20 +323,3 @@ tests/          pytest suite (runs in demo mode, no keys)
 main.py         uvicorn entry point (main:app)
 Dockerfile      python:3.13-slim multi-stage build, non-root user
 ```
-
-## Source archive
-
-Create the zip from the parent directory, excluding secrets and generated artifacts:
-
-```bash
-cd ..
-zip -r papertrail.zip Agentic_Asg2 \
-  -x "Agentic_Asg2/.env" "Agentic_Asg2/.venv*/*" "*/__pycache__/*" "*.pyc" "*.DS_Store" \
-     "Agentic_Asg2/.pytest_cache/*" "Agentic_Asg2/.ruff_cache/*" "Agentic_Asg2/tmp/*" \
-     "Agentic_Asg2/chroma_index/*" "Agentic_Asg2/data/app.db" \
-     "Agentic_Asg2/data/corpus_pdfs/*" "Agentic_Asg2/data/corpus_downloads/*"
-unzip -l papertrail.zip | grep -E "/\.env$|\.venv" || echo "clean"
-```
-
-Keep `evaluation/results*.json` in the archive: they are the raw data behind
-`docs/evaluation.md`.
