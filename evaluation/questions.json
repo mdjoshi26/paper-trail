@@ -1,0 +1,50 @@
+[
+  {
+    "question": "What does ReAct interleave when prompting a language model, and what external source does it act on for question answering?",
+    "ground_truth": "ReAct prompts the model to generate reasoning traces and task-specific actions in an interleaved manner. For knowledge-intensive question answering and fact verification, it acts on a simple Wikipedia API. Its actions include search and lookup."
+  },
+  {
+    "question": "What are the two RAG formulations compared by Lewis et al., and how do they differ?",
+    "ground_truth": "Lewis et al. compare RAG-Sequence and RAG-Token. RAG-Sequence uses the same retrieved passage to generate the complete output sequence. RAG-Token can use a different retrieved passage for each generated token. Both combine a pre-trained DPR retriever with a pre-trained BART seq2seq generator."
+  },
+  {
+    "question": "How does Self-RAG decide when to retrieve and how does it critique its own output?",
+    "ground_truth": "Self-RAG trains a language model to generate special reflection tokens. Reflection tokens decide on demand whether retrieval is needed. Reflection tokens also critique whether retrieved passages are relevant. They also critique whether the generation is supported by the passages and whether it is useful."
+  },
+  {
+    "question": "What did the Lost in the Middle study find about where relevant information appears in a long context?",
+    "ground_truth": "Performance is highest when the relevant information is at the beginning or end of the input context. Performance degrades significantly when models must use information in the middle of a long context. The result is a U-shaped performance curve."
+  },
+  {
+    "question": "How does Toolformer learn to use tools without large amounts of human annotation?",
+    "ground_truth": "Toolformer samples candidate API calls in a self-supervised way and executes them. It keeps only the calls whose results reduce the language modeling loss on the following tokens. The model is then fine-tuned on the augmented data. Its tools include a calculator, a question-answering system, search engines, a translation system, and a calendar."
+  },
+  {
+    "question": "What is the core mechanism of Reflexion?",
+    "ground_truth": "Reflexion reinforces language agents through linguistic feedback instead of weight updates. The agent verbally reflects on task feedback. These reflections are stored in an episodic memory buffer. The stored reflections guide better decisions in later trials."
+  },
+  {
+    "question": "What is chain-of-thought prompting and when does it help?",
+    "ground_truth": "Chain-of-thought prompting provides few-shot exemplars that include intermediate natural-language reasoning steps. It significantly improves arithmetic, commonsense, and symbolic reasoning. The benefit emerges only with sufficiently large models."
+  },
+  {
+    "question": "How is Dense Passage Retrieval trained, and what baseline does it beat?",
+    "ground_truth": "DPR uses two independent BERT encoders, one for questions and one for passages. It trains them so relevant question-passage pairs have higher inner-product similarity. Training uses in-batch negatives. DPR outperforms the BM25 sparse retrieval baseline on top-20 passage retrieval accuracy."
+  },
+  {
+    "question": "How does HyDE perform zero-shot dense retrieval?",
+    "ground_truth": "HyDE prompts an instruction-following language model to write a hypothetical document that answers the query. It encodes the hypothetical document with an unsupervised contrastively trained encoder such as Contriever. It then retrieves real documents whose embeddings are similar to that encoding."
+  },
+  {
+    "question": "What aspects of a RAG system does the RAGAS framework evaluate without human reference answers?",
+    "ground_truth": "RAGAS provides reference-free metrics for evaluating RAG systems. It measures faithfulness of the answer to the retrieved context. It measures answer relevance to the question. It measures context relevance of the retrieved passages."
+  },
+  {
+    "question": "What architecture do the Generative Agents use to produce believable behavior?",
+    "ground_truth": "Generative Agents store a complete record of their experiences in a memory stream. They retrieve memories by recency, importance, and relevance. They synthesize memories into higher-level reflections. They use memories and reflections for planning. The paper demonstrates twenty-five agents in the sandbox town Smallville."
+  },
+  {
+    "question": "What programming model does AutoGen provide for multi-agent applications?",
+    "ground_truth": "AutoGen lets developers build applications from multiple customizable, conversable agents. The agents converse with each other to solve tasks. Agents can combine LLMs, human inputs, and tools. Interaction behavior is defined through conversation programming."
+  }
+]

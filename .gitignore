@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.DS_Store
+chroma_index/
+data/corpus_downloads/
+data/app.db
+evaluation/results*.json
+tmp/
+data/corpus_pdfs/
+.venv*
+.ruff_cache/

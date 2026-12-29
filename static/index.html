@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PaperTrail — Research Paper Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f4efe4;
+      --sheet: #fbf8f1;
+      --ink: #1d1a16;
+      --ink-soft: #4a443b;
+      --muted: #7d7466;
+      --rule: #d9cfbd;
+      --rule-strong: #b8ab94;
+      --accent: #b8431f;          /* vermilion: citations, stamps */
+      --accent-soft: rgba(184, 67, 31, .1);
+      --openai: #1f5f7a;
+      --nvidia: #4f6b1d;
+      --ok: #3c7a4a;
+      --danger: #a3312b;
+      --code-bg: #efe8da;
+      --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #17140f;
+        --sheet: #1f1b15;
+        --ink: #ece4d4;
+        --ink-soft: #cdc3b0;
+        --muted: #998f7e;
+        --rule: #3a342a;
+        --rule-strong: #575041;
+        --accent: #e7774f;
+        --accent-soft: rgba(231, 119, 79, .14);
+        --openai: #7cc0dc;
+        --nvidia: #a9c86a;
+        --ok: #7fc28f;
+        --danger: #ef7d74;
+        --code-bg: #2a251d;
+        color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-bottom: 180px; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image: radial-gradient(var(--rule) .6px, transparent .6px);
+      background-size: 22px 22px;
+      font: 17px/1.62 var(--serif);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, textarea { font: inherit; color: inherit; }
+    .page { width: min(1180px, 100% - 32px); margin: 0 auto; padding-bottom: 210px; }
+
+    /* ---------- Masthead ---------- */
+    .masthead { padding: 34px 0 0; }
+    .masthead-top { display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .status { display: inline-flex; align-items: center; gap: 8px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+    .status-dot.ok { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+    .status-dot.bad { background: var(--danger); }
+    .wordmark { margin: 18px 0 4px; font: 600 clamp(46px, 8vw, 92px)/.9 var(--serif); letter-spacing: -.035em; }
+    .wordmark em { font-weight: 400; color: var(--accent); }
+    .masthead-rule { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink); margin-top: 14px; padding: 7px 0;
+      font: 500 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+    .masthead-rule button { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; letter-spacing: inherit;
+      text-transform: inherit; color: var(--accent); }
+    .masthead-rule button:hover { text-decoration: underline; }
+
+    /* ---------- Welcome ---------- */
+    .welcome { padding: 44px 0 10px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; }
+    .welcome h2 { margin: 0; font: 400 clamp(28px, 3.4vw, 42px)/1.15 var(--serif); letter-spacing: -.015em; max-width: 18ch; }
+    .welcome h2 em { color: var(--accent); }
+    .welcome .lede { color: var(--ink-soft); max-width: 56ch; margin: 18px 0 0; }
+    .kicker { font: 600 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0 0 16px; }
+    .staff { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-strong); }
+    .staff li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+    .staff .glyph { font: 600 12px/28px var(--mono); text-align: center; border: 1px solid var(--rule-strong); border-radius: 50%; height: 28px; }
+    .staff strong { font-weight: 600; }
+    .staff span { display: block; font-size: 14px; color: var(--muted); line-height: 1.4; }
+    .catalog { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 8px; }
+    .card { position: relative; text-align: left; cursor: pointer; padding: 26px 16px 16px; min-height: 128px;
+      background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 2px;
+      background-image: repeating-linear-gradient(transparent 0 27px, var(--rule) 27px 28px); background-position: 0 14px;
+      transition: transform .18s ease, box-shadow .18s ease; font-size: 16px; line-height: 28px; }
+    .card::before { content: ""; position: absolute; left: 50%; top: 9px; width: 10px; height: 10px; margin-left: -5px;
+      border-radius: 50%; border: 1px solid var(--rule-strong); background: var(--paper); }
+    .card .tab { position: absolute; top: -1px; left: 12px; transform: translateY(-100%); padding: 3px 9px 2px;
+      background: var(--sheet); border: 1px solid var(--rule-strong); border-bottom: 0; border-radius: 4px 4px 0 0;
+      font: 600 10px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+    .card:hover, .card:focus-visible { transform: translateY(-3px) rotate(-.4deg); box-shadow: 0 10px 22px rgba(40, 30, 10, .12); outline: none; }
+
+    /* ---------- Folio (one question + answer) ---------- */
+    .folio { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 44px; padding: 44px 0 36px;
+      border-bottom: 1px solid var(--rule-strong); animation: settle .35s ease-out; }
+    .folio-no { font: 600 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+    .question { margin: 10px 0 18px; font: italic 400 clamp(24px, 2.7vw, 32px)/1.25 var(--serif); letter-spacing: -.01em;
+      overflow-wrap: anywhere; }
+    .question::before { content: "“"; color: var(--accent); margin-right: 2px; }
+    .question::after { content: "”"; color: var(--accent); }
+    .read-as { margin: -8px 0 16px; font: 12px/1.5 var(--mono); color: var(--muted); }
+    .read-as b { color: var(--accent); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 10.5px; }
+    .read-as span { font: italic 15px/1.4 var(--serif); color: var(--ink-soft); }
+
+    .relay { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 0; margin-bottom: 18px;
+      border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+    .stations { display: flex; gap: 6px; flex-wrap: wrap; }
+    .station { display: grid; grid-template-columns: 10px auto; column-gap: 7px; align-items: center; padding: 5px 10px 5px 8px;
+      border: 1px solid var(--rule); border-radius: 999px; font: 500 11px/1.25 var(--mono); color: var(--muted);
+      transition: all .25s ease; }
+    .station .lamp { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--rule-strong); grid-row: span 2; }
+    .station .via { grid-column: 2; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+    .station .via:empty { display: none; }
+    .relay.waiting .station .lamp { animation: scan 1.6s ease-in-out infinite; }
+    .relay.waiting .station:nth-child(2) .lamp { animation-delay: .2s; }
+    .relay.waiting .station:nth-child(3) .lamp { animation-delay: .4s; }
+    .relay.waiting .station:nth-child(4) .lamp { animation-delay: .6s; }
+    .station.on { color: var(--ink); border-color: var(--ink-soft); }
+    .station.on .lamp { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .station.off { opacity: .45; }
+    .station.failed { color: var(--danger); border-color: var(--danger); }
+    .station.failed .lamp { background: var(--danger); border-color: var(--danger); }
+    .station .web { display: none; margin-left: 4px; color: var(--accent); }
+    .station.web-used .web { display: inline; }
+    .relay-status { font: 500 12px/1.4 var(--mono); color: var(--muted); flex: 1; min-width: 160px; }
+    .postmark { margin-left: auto; padding: 6px 12px; border: 2px solid currentColor; border-radius: 6px; outline: 1px solid currentColor;
+      outline-offset: 2px; transform: rotate(-3deg); font: 600 10px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+      text-align: center; opacity: 0; transition: opacity .3s ease, transform .3s ease; }
+    .postmark.shown { opacity: .9; transform: rotate(-3deg) scale(1); }
+    .postmark b { display: block; font-size: 15px; letter-spacing: .06em; }
+    .postmark.openai { color: var(--openai); }
+    .postmark.nvidia { color: var(--nvidia); }
+
+    /* ---------- Answer prose ---------- */
+    .prose { overflow-wrap: anywhere; }
+    .prose > :first-child { margin-top: 0; }
+    .prose p { margin: 0 0 1em; }
+    .prose h3, .prose h4 { font-weight: 600; margin: 1.4em 0 .4em; line-height: 1.25; }
+    .prose h3 { font-size: 21px; }
+    .prose h4 { font: 600 12px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+    .prose ul, .prose ol { margin: 0 0 1em; padding-left: 1.3em; }
+    .prose li { margin: .25em 0; }
+    .prose li.nested { margin-left: 1.2em; }
+    .prose ul li::marker { color: var(--accent); }
+    .prose strong { font-weight: 600; }
+    .prose code { font: .82em var(--mono); background: var(--code-bg); padding: .08em .35em; border-radius: 3px; }
+    .prose pre { position: relative; margin: 0 0 1.1em; padding: 16px; overflow-x: auto; background: var(--code-bg);
+      border-left: 3px solid var(--accent); font: 13px/1.55 var(--mono); }
+    .prose pre code { background: none; padding: 0; font-size: inherit; }
+    .prose pre[data-lang]::before { content: attr(data-lang); position: absolute; top: 6px; right: 10px;
+      font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .prose blockquote { margin: 0 0 1em; padding-left: 14px; border-left: 2px solid var(--rule-strong); color: var(--ink-soft); font-style: italic; }
+    .prose hr { border: 0; border-top: 1px solid var(--rule); margin: 1.5em 0; }
+    .prose .table-wrap { overflow-x: auto; margin: 0 0 1.1em; }
+    .prose table { border-collapse: collapse; font-size: 15px; min-width: 60%; }
+    .prose th, .prose td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    .prose th { font: 600 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
+      border-bottom: 1px solid var(--ink-soft); }
+    .prose a { color: var(--accent); }
+    .cite { display: inline-block; min-width: 1.45em; padding: 0 .3em; margin: 0 1px; vertical-align: .45em;
+      font: 600 10px/1.55 var(--mono); text-align: center; text-decoration: none; color: var(--accent) !important;
+      background: var(--accent-soft); border-radius: 3px; cursor: pointer; }
+    .cite:hover { background: var(--accent); color: var(--sheet) !important; }
+    .cite-raw { font: 11px var(--mono); color: var(--muted); }
+    .caret { display: inline-block; width: .5em; height: 1em; vertical-align: -.12em; background: var(--accent); animation: blink 1s steps(2) infinite; }
+    .error-note { border: 1px solid var(--danger); color: var(--danger); padding: 12px 14px; font: 13px/1.5 var(--mono); }
+
+    .colophon { margin-top: 18px; padding-top: 10px; border-top: 1px dashed var(--rule-strong);
+      font: 12px/1.6 var(--mono); color: var(--muted); }
+    .colophon b { color: var(--ink-soft); font-weight: 600; }
+
+    /* ---------- Orchestration log ---------- */
+    .log { margin-top: 14px; }
+    .log > summary { cursor: pointer; list-style: none; font: 600 11px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+    .log > summary::-webkit-details-marker { display: none; }
+    .log > summary::before { content: "▸ "; color: var(--accent); }
+    .log[open] > summary::before { content: "▾ "; }
+    .log ol { list-style: none; margin: 12px 0 0; padding: 0 0 0 14px; border-left: 1px solid var(--rule-strong); }
+    .log li { position: relative; padding: 0 0 12px 14px; font: 12px/1.5 var(--mono); color: var(--ink-soft); }
+    .log li::before { content: ""; position: absolute; left: -19px; top: 4px; width: 9px; height: 9px; border-radius: 50%;
+      background: var(--sheet); border: 1px solid var(--rule-strong); }
+    .log li.k-agent_route::before { background: var(--accent); border-color: var(--accent); }
+    .log li.k-llm_route::before { background: var(--ink-soft); border-color: var(--ink-soft); }
+    .log li.k-mcp_tool_call::before { border: 2px solid var(--accent); }
+    .log li.k-context_rewrite::before { background: var(--paper); border: 2px dashed var(--accent); }
+    .log li.k-agent_error::before, .log li.k-provider_fallback::before { background: var(--danger); border-color: var(--danger); }
+    .log .kind { font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; }
+    .log .who { color: var(--accent); }
+    .log .reason { color: var(--muted); }
+    .log details summary { cursor: pointer; color: var(--muted); font-size: 11px; }
+    .log pre { margin: 6px 0 0; padding: 8px; background: var(--code-bg); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; }
+
+    /* ---------- Margin sidenotes ---------- */
+    .margin { position: relative; }
+    .margin-inner { position: sticky; top: 18px; }
+    .margin-head { font: 600 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+      padding-bottom: 8px; border-bottom: 1px solid var(--rule-strong); }
+    .notes { list-style: none; margin: 0; padding: 0; max-height: calc(100vh - 240px); overflow-y: auto; }
+    .note { display: grid; grid-template-columns: 24px 1fr; gap: 8px; padding: 10px 4px 10px 0; border-bottom: 1px solid var(--rule);
+      font-size: 13.5px; line-height: 1.4; transition: background .4s ease, opacity .3s ease; cursor: pointer; }
+    .note .n { font: 600 11px/1.6 var(--mono); color: var(--accent); }
+    .note a, .note strong { color: var(--ink); font-weight: 600; text-decoration: none; }
+    .note a:hover { color: var(--accent); text-decoration: underline; }
+    .note .id { display: block; font: 10.5px/1.5 var(--mono); color: var(--muted); margin-top: 2px; }
+    .note .excerpt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+      margin-top: 4px; color: var(--ink-soft); font-style: italic; }
+    .note.open .excerpt { -webkit-line-clamp: unset; }
+    .note.uncited { opacity: .55; }
+    .note.flash { background: var(--accent-soft); }
+    .margin-empty { color: var(--muted); font-style: italic; font-size: 14px; padding: 12px 0; }
+
+    /* ---------- Request slip ---------- */
+    .slip-dock { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(transparent, var(--paper) 38%); pointer-events: none; }
+    .slip { pointer-events: auto; width: min(780px, 100%); margin: 0 auto; position: relative; padding: 14px 16px 12px;
+      background: var(--sheet); border: 1px solid var(--rule-strong); box-shadow: 0 14px 34px rgba(40, 30, 10, .16); }
+    .slip::before { content: ""; position: absolute; left: 12px; right: 12px; top: -1px; border-top: 2px dashed var(--rule-strong); }
+    .slip-head { display: flex; justify-content: space-between; gap: 10px; font: 600 10px/1.4 var(--mono);
+      letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .slip-head span:first-child { color: var(--accent); }
+    .slip-foot { margin-top: 7px; font: 10.5px/1.4 var(--mono); color: var(--muted); }
+    .slip form { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; }
+    .slip textarea { width: 100%; min-height: 32px; max-height: 180px; resize: none; border: 0; outline: none; padding: 2px 0 4px;
+      background: transparent; border-bottom: 1px solid var(--rule-strong); font: 18px/1.5 var(--serif); }
+    .slip textarea::placeholder { color: var(--muted); font-style: italic; }
+    .slip textarea:focus { border-bottom-color: var(--accent); }
+    .submit { border: 0; cursor: pointer; padding: 10px 18px; background: var(--ink); color: var(--paper);
+      font: 600 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; border-radius: 2px; white-space: nowrap; }
+    .submit:hover { background: var(--accent); }
+    .submit:disabled { opacity: .5; cursor: wait; background: var(--ink); }
+
+    @keyframes scan { 0%, 100% { background: transparent; } 45% { background: var(--accent); border-color: var(--accent); } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @keyframes settle { from { opacity: 0; transform: translateY(8px); } }
+    @keyframes flash { from { background: var(--accent-soft); } }
+
+    @media (max-width: 920px) {
+      .welcome, .folio { grid-template-columns: 1fr; gap: 24px; }
+      .margin-inner { position: static; }
+      .notes { max-height: none; }
+    }
+    @media (max-width: 560px) {
+      body { font-size: 16px; }
+      .masthead-top { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .postmark { margin-left: 0; }
+      .slip form { grid-template-columns: 1fr; }
+      .submit { width: 100%; }
+      .slip-head span:last-child { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="masthead-top">
+        <span>The reading room · arXiv collection</span>
+        <span class="status"><span id="statusDot" class="status-dot"></span><span id="statusText">Checking services…</span></span>
+      </div>
+      <h1 class="wordmark">Paper<em>Trail</em></h1>
+      <div class="masthead-rule">
+        <span>66 papers · RAG · agents · reasoning · evaluation</span>
+        <span id="issueLine">No requests yet</span>
+        <button id="reset" type="button">New notebook ↺</button>
+      </div>
+    </header>
+
+    <main id="notebook">
+      <section id="welcome" class="welcome">
+        <div>
+          <p class="kicker">How the reading room works</p>
+          <h2>Ask the stacks. <em>Four specialists</em> read for you, and every claim points to its source.</h2>
+          <p class="lede">A supervisor reads your request and sends it to the agents it needs. Each answer shows which agents worked, which model wrote the final text, and margin notes linking each citation to the exact passage it came from.</p>
+        </div>
+        <ol class="staff" aria-label="The four agents">
+          <li><span class="glyph">R</span><div><strong>Research</strong><span>Vector search across all papers, plus live web search through Tavily MCP</span></div></li>
+          <li><span class="glyph">D</span><div><strong>Data</strong><span>Read-only SQL over paper metadata and citation counts</span></div></li>
+          <li><span class="glyph">S</span><div><strong>Summary</strong><span>Finds the paper you mean and reads it start to finish</span></div></li>
+          <li><span class="glyph">C</span><div><strong>Code</strong><span>Static code inspection and method-section retrieval</span></div></li>
+        </ol>
+        <div class="catalog">
+          <button class="card" type="button"><span class="tab">Summary</span>Summarize the ReAct paper</button>
+          <button class="card" type="button"><span class="tab">Compare</span>How does Self-RAG decide when to retrieve, compared with standard RAG?</button>
+          <button class="card" type="button"><span class="tab">Data</span>Which papers in the corpus are the most cited?</button>
+          <button class="card" type="button"><span class="tab">Live web</span>What are the latest developments in agent benchmarks since SWE-bench?</button>
+          <button class="card" type="button"><span class="tab">Code</span>Implement reciprocal rank fusion for hybrid retrieval in Python</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="slip-dock">
+    <div class="slip">
+      <div class="slip-head"><span id="slipNo">Request slip № 1</span><span>Enter to submit · Shift+Enter for a new line</span></div>
+      <form id="askForm">
+        <textarea id="query" rows="1" maxlength="12000" placeholder="Ask about a paper, the collection, a summary, or an implementation…" required></textarea>
+        <button id="submit" class="submit" type="submit">Submit</button>
+      </form>
+      <div class="slip-foot" id="memoryNote">Follow-ups use the last 3 turns from this tab only. Nothing is stored on the server; reloading clears them.</div>
+    </div>
+  </div>
+
+  <script>
+    const AGENTS = [
+      { id: 'research', name: 'Research' },
+      { id: 'data', name: 'Data' },
+      { id: 'summary', name: 'Summary' },
+      { id: 'code', name: 'Code' },
+    ];
+    const notebook = document.querySelector('#notebook');
+    const form = document.querySelector('#askForm');
+    const query = document.querySelector('#query');
+    const submitButton = document.querySelector('#submit');
+    const HISTORY_TURNS = 3, HISTORY_ANSWER_CHARS = 1500;
+    const history = [];  // browser-held context; resent with each request, never stored server-side
+    let turnCount = 0, sessionId = crypto.randomUUID();
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function safeUrl(value) {
+      try { const u = new URL(value, location.origin); return ['http:', 'https:'].includes(u.protocol) ? u.href : null; }
+      catch { return null; }
+    }
+    function nearBottom() { return window.innerHeight + window.scrollY >= document.body.scrollHeight - 260; }
+    function seconds(ms) { return `${(ms / 1000).toFixed(1)} s`; }
+
+    // ---------- Folio construction ----------
+    function createFolio(text) {
+      document.querySelector('#welcome')?.remove();
+      turnCount += 1;
+      const no = turnCount;
+      const root = el('article', 'folio');
+      const main = el('div', 'folio-main');
+      main.append(el('div', 'folio-no', `§ ${no} · Request`), el('h2', 'question', text));
+      const readAs = el('div', 'read-as');
+      readAs.hidden = true;
+      main.append(readAs);
+
+      const relay = el('div', 'relay waiting');
+      const stations = el('div', 'stations');
+      const stationMap = {};
+      for (const agent of AGENTS) {
+        const s = el('span', 'station');
+        s.append(el('span', 'lamp'));
+        const label = el('span', '', agent.name);
+        const web = el('span', 'web', '⌁web');
+        web.title = 'Called Tavily MCP';
+        label.append(web);
+        s.append(label, el('span', 'via'));
+        stations.append(s); stationMap[agent.id] = s;
+      }
+      const status = el('span', 'relay-status', 'Supervisor planning…');
+      const postmark = el('div', 'postmark');
+      relay.append(stations, status, postmark);
+
+      const answer = el('div', 'prose');
+      answer.append(el('span', 'caret'));
+      const colophon = el('div', 'colophon');
+      colophon.hidden = true;
+      const log = el('details', 'log');
+      const logSummary = el('summary', '', 'Orchestration log · 0 events');
+      const logList = el('ol');
+      log.append(logSummary, logList);
+      main.append(relay, answer, colophon, log);
+
+      const margin = el('aside', 'margin');
+      const marginInner = el('div', 'margin-inner');
+      const marginHead = el('div', 'margin-head', 'Sources');
+      const notes = el('ol', 'notes');
+      notes.append(el('li', 'margin-empty', 'Sources appear here once the agents finish.'));
+      marginInner.append(marginHead, notes);
+      margin.append(marginInner);
+
+      root.append(main, margin);
+      notebook.append(root);
+      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelector('#issueLine').textContent = `${no} request${no === 1 ? '' : 's'} this session`;
+      document.querySelector('#slipNo').textContent = `Request slip № ${no + 1}`;
+
+      return { no, readAs, relay, stationMap, status, postmark, answer, colophon, logSummary, logList, marginHead, notes,
+        cites: new Map(), noteNodes: [], cited: new Set(), raw: '', events: 0, plan: null, final: null,
+        fallback: false, t0: performance.now(), ttft: null, pending: false, finished: false };
+    }
+
+    // ---------- Trace handling ----------
+    function addTrace(turn, item) {
+      turn.events += 1;
+      turn.logSummary.textContent = `Orchestration log · ${turn.events} event${turn.events === 1 ? '' : 's'}`;
+      const li = el('li', `k-${item.kind || 'event'}`);
+      li.append(el('span', 'kind', (item.kind || 'event').replaceAll('_', ' ')));
+      if (item.agent) li.append(document.createTextNode(' · '), el('span', 'who', item.agent));
+      if (item.provider) li.append(document.createTextNode(` · ${item.provider}/${item.model || ''}`));
+      li.append(el('div', '', item.message || 'Trace event'));
+      if (item.reason) li.append(el('div', 'reason', item.reason));
+      if (item.details && Object.keys(item.details).length) {
+        const more = el('details'); more.append(el('summary', '', 'details'));
+        more.append(el('pre', '', JSON.stringify(item.details, null, 2)));
+        li.append(more);
+      }
+      turn.logList.append(li);
+
+      const station = turn.stationMap[item.agent];
+      if (item.kind === 'context_rewrite' && item.details?.rewritten) {
+        turn.readAs.hidden = false;
+        turn.readAs.replaceChildren(el('b', '', 'Read as '), el('span', '', item.details.standalone));
+      }
+      if (item.kind === 'agent_route') {
+        turn.plan = item.details?.agents || [];
+        turn.relay.classList.remove('waiting');
+        for (const agent of AGENTS) turn.stationMap[agent.id].classList.add(turn.plan.includes(agent.id) ? 'on' : 'off');
+      } else if (item.kind === 'agent_error' && station) {
+        station.classList.add('failed');
+      } else if (item.kind === 'mcp_tool_call' && station && item.details?.called !== false) {
+        station.classList.add('web-used');
+      } else if (item.kind === 'llm_route' && station) {
+        station.querySelector('.via').textContent = item.provider;
+      }
+      if (item.agent === 'supervisor' && ['llm_route', 'provider_fallback'].includes(item.kind)) {
+        turn.final = item;
+        if (item.kind === 'provider_fallback') turn.fallback = true;
+        const model = (item.model || '').split('/').pop();
+        turn.postmark.className = `postmark shown ${item.provider || ''}`;
+        turn.postmark.replaceChildren(
+          document.createTextNode(turn.fallback ? 'Fallback via' : 'Written via'),
+          el('b', '', item.provider || '?'),
+          document.createTextNode(model));
+      }
+    }
+
+    // ---------- Citations (margin notes) ----------
+    function addCitation(turn, item) {
+      if (!turn.noteNodes.length) turn.notes.replaceChildren();
+      const n = turn.noteNodes.length + 1;
+      for (const key of [item.chunk_id, item.source_id]) {
+        if (key && !turn.cites.has(key)) turn.cites.set(key, n);
+      }
+      const li = el('li', 'note');
+      li.id = `note-${turn.no}-${n}`;
+      const body = el('div');
+      const href = item.uri && safeUrl(item.uri);
+      const title = href ? el('a', '', item.title || item.source_id) : el('strong', '', item.title || item.source_id);
+      if (href) { title.href = href; title.target = '_blank'; title.rel = 'noopener noreferrer'; }
+      body.append(title, el('span', 'id', [item.source_id, item.chunk_id].filter(Boolean).join(' · ')));
+      if (item.excerpt) body.append(el('span', 'excerpt', item.excerpt));
+      li.append(el('span', 'n', String(n)), body);
+      li.addEventListener('click', event => { if (event.target.tagName !== 'A') li.classList.toggle('open'); });
+      turn.notes.append(li);
+      turn.noteNodes.push(li);
+      turn.marginHead.textContent = `Sources · ${n}`;
+    }
+    function focusNote(turn, n) {
+      const note = turn.noteNodes[n - 1];
+      if (!note) return;
+      note.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      note.classList.remove('flash'); void note.offsetWidth; note.classList.add('flash');
+      setTimeout(() => note.classList.remove('flash'), 1400);
+    }
+
+    // ---------- Minimal, DOM-only markdown renderer (no innerHTML) ----------
+    const INLINE = /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\*[^*\s][^*\n]*\*)|(\[[^\]\n]{1,240}\])(\([^)\s]+\))?/g;
+    function renderInline(text, turn, parent) {
+      let last = 0;
+      for (const m of text.matchAll(INLINE)) {
+        if (m.index > last) parent.append(document.createTextNode(text.slice(last, m.index)));
+        last = m.index + m[0].length;
+        if (m[1]) parent.append(el('code', '', m[1].slice(1, -1)));
+        else if (m[2]) { const s = el('strong'); renderInline(m[2].slice(2, -2), turn, s); parent.append(s); }
+        else if (m[3]) { const i = el('em'); renderInline(m[3].slice(1, -1), turn, i); parent.append(i); }
+        else if (m[4] && m[5]) {
+          const href = safeUrl(m[5].slice(1, -1));
+          if (href) { const a = el('a', '', m[4].slice(1, -1)); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; parent.append(a); }
+          else parent.append(document.createTextNode(m[0]));
+        } else if (m[4]) {
+          const parts = m[4].slice(1, -1).split(/\s*[,;]\s*/).map(p => p.trim()).filter(Boolean);
+          if (!parts.some(p => turn.cites.has(p))) { parent.append(document.createTextNode(m[4])); continue; }
+          for (const part of parts) {
+            const n = turn.cites.get(part);
+            if (!n) { parent.append(el('span', 'cite-raw', `[${part}]`)); continue; }
+            turn.cited.add(n);
+            const chip = el('a', 'cite', String(n));
+            chip.href = `#note-${turn.no}-${n}`; chip.title = part;
+            chip.addEventListener('click', event => { event.preventDefault(); focusNote(turn, n); });
+            parent.append(chip);
+          }
+        }
+      }
+      if (last < text.length) parent.append(document.createTextNode(text.slice(last)));
+    }
+    function renderMarkdown(raw, turn) {
+      const frag = document.createDocumentFragment();
+      const lines = raw.replaceAll('\r\n', '\n').split('\n');
+      let para = [];
+      const flush = () => {
+        if (!para.length) return;
+        const p = el('p'); renderInline(para.join(' '), turn, p); frag.append(p); para = [];
+      };
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        let m;
+        if ((m = line.match(/^\s*```\s*([\w+-]*)/))) {
+          flush();
+          const body = [];
+          for (i++; i < lines.length && !/^\s*```/.test(lines[i]); i++) body.push(lines[i]);
+          const pre = el('pre'); if (m[1]) pre.dataset.lang = m[1];
+          pre.append(el('code', '', body.join('\n'))); frag.append(pre);
+        } else if (!line.trim()) {
+          flush();
+        } else if ((m = line.match(/^(#{1,6})\s+(.*)$/))) {
+          flush();
+          const h = el(m[1].length <= 2 ? 'h3' : 'h4'); renderInline(m[2], turn, h); frag.append(h);
+        } else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) {
+          flush(); frag.append(el('hr'));
+        } else if (/^\s*\|/.test(line) && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1] || '')) {
+          flush();
+          const cells = row => row.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+          const table = el('table'), head = el('tr');
+          for (const c of cells(line)) { const th = el('th'); renderInline(c, turn, th); head.append(th); }
+          table.append(head); i++;
+          while (i + 1 < lines.length && /^\s*\|/.test(lines[i + 1])) {
+            i++; const tr = el('tr');
+            for (const c of cells(lines[i])) { const td = el('td'); renderInline(c, turn, td); tr.append(td); }
+            table.append(tr);
+          }
+          const wrap = el('div', 'table-wrap'); wrap.append(table); frag.append(wrap);
+        } else if ((m = line.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/))) {
+          flush();
+          const list = el(/\d/.test(m[2]) ? 'ol' : 'ul');
+          let item = m;
+          while (item) {
+            const li = el('li', item[1].length >= 2 ? 'nested' : '');
+            renderInline(item[3], turn, li); list.append(li);
+            const next = lines[i + 1];
+            item = next !== undefined ? next.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/) : null;
+            if (item) i++;
+          }
+          frag.append(list);
+        } else if ((m = line.match(/^>\s?(.*)$/))) {
+          flush(); const q = el('blockquote'); renderInline(m[1], turn, q); frag.append(q);
+        } else {
+          para.push(line.trim());
+        }
+      }
+      flush();
+      return frag;
+    }
+    function scheduleRender(turn, streaming) {
+      if (turn.pending) return;
+      turn.pending = true;
+      requestAnimationFrame(() => {
+        turn.pending = false;
+        if (turn.finished) return;
+        const follow = nearBottom();
+        turn.answer.replaceChildren(renderMarkdown(turn.raw, turn));
+        if (streaming) turn.answer.append(el('span', 'caret'));
+        if (follow) window.scrollTo({ top: document.body.scrollHeight });
+      });
+    }
+
+    // ---------- Request lifecycle ----------
+    function parseFrame(frame) {
+      const lines = frame.split('\n'); let event = 'message'; const data = [];
+      for (const line of lines) {
+        if (line.startsWith('event:')) event = line.slice(6).trim();
+        if (line.startsWith('data:')) data.push(line.slice(5).trimStart());
+      }
+      if (!data.length) return null;
+      try { return { event, payload: JSON.parse(data.join('\n')) }; }
+      catch { return { event: 'error', payload: { message: 'Malformed server event' } }; }
+    }
+    function finishColophon(turn) {
+      const total = performance.now() - turn.t0;
+      const agents = (turn.plan || []).join(', ') || 'none';
+      turn.colophon.hidden = false;
+      turn.colophon.replaceChildren(
+        el('b', '', 'Agents '), document.createTextNode(`${agents}  ·  `),
+        el('b', '', 'Final model '), document.createTextNode(turn.final ? `${turn.final.provider} / ${turn.final.model}` : 'n/a'),
+        el('br'),
+        el('b', '', 'Why '), document.createTextNode(turn.final?.reason || 'n/a'),
+        el('br'),
+        el('b', '', 'Timing '), document.createTextNode(`first token ${turn.ttft ? seconds(turn.ttft) : 'n/a'} · complete ${seconds(total)}`));
+    }
+    async function submit(text) {
+      const turn = createFolio(text);
+      submitButton.disabled = true; submitButton.textContent = 'Reading…';
+      const timer = setInterval(() => {
+        const elapsed = seconds(performance.now() - turn.t0);
+        if (turn.ttft === null) turn.status.textContent = turn.plan ? `Synthesizing · ${elapsed}` : `Agents at work · ${elapsed}`;
+      }, 100);
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: text, session_id: sessionId, history: history.slice(-HISTORY_TURNS) })
+        });
+        if (!response.ok || !response.body) throw new Error(`Request failed (${response.status})`);
+        const reader = response.body.getReader(), decoder = new TextDecoder(); let buffer = '';
+        while (true) {
+          const { value, done } = await reader.read(); buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+          const frames = buffer.replaceAll('\r\n', '\n').split('\n\n'); buffer = frames.pop() || '';
+          for (const rawFrame of frames) {
+            const frame = parseFrame(rawFrame); if (!frame) continue;
+            if (frame.event === 'token') {
+              if (turn.ttft === null) {
+                turn.ttft = performance.now() - turn.t0;
+                turn.status.textContent = `Writing · first token at ${seconds(turn.ttft)}`;
+              }
+              turn.raw += frame.payload.text || '';
+              scheduleRender(turn, true);
+            }
+            else if (frame.event === 'trace') addTrace(turn, frame.payload);
+            else if (frame.event === 'citation') addCitation(turn, frame.payload);
+            else if (frame.event === 'error') throw new Error(frame.payload.detail || frame.payload.message);
+            else if (frame.event === 'done' && frame.payload.session_id) sessionId = frame.payload.session_id;
+          }
+          if (done) break;
+        }
+        if (!turn.raw) turn.raw = 'No answer text was returned.';
+        turn.finished = true;
+        turn.answer.replaceChildren(renderMarkdown(turn.raw, turn));
+        turn.noteNodes.forEach((note, index) => note.classList.toggle('uncited', !turn.cited.has(index + 1)));
+        if (turn.noteNodes.length) {
+          const uncited = turn.noteNodes.length - turn.cited.size;
+          turn.marginHead.textContent = `Sources · ${turn.cited.size} cited${uncited > 0 ? ` · ${uncited} also retrieved` : ''}`;
+        }
+        turn.status.textContent = `Complete · ${seconds(performance.now() - turn.t0)}`;
+        history.push({ question: text.slice(0, 2000), answer: turn.raw.slice(0, HISTORY_ANSWER_CHARS) });
+        if (history.length > HISTORY_TURNS) history.shift();
+        finishColophon(turn);
+      } catch (error) {
+        turn.finished = true;
+        turn.relay.classList.remove('waiting');
+        turn.status.textContent = 'Failed';
+        turn.answer.replaceChildren(el('div', 'error-note', `Error: ${error.message}`));
+      } finally {
+        clearInterval(timer);
+        submitButton.disabled = false; submitButton.textContent = 'Submit'; query.focus();
+      }
+    }
+
+    function autosize() { query.style.height = 'auto'; query.style.height = `${Math.min(query.scrollHeight, 180)}px`; }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const text = query.value.trim();
+      if (!text || submitButton.disabled) return;
+      query.value = ''; autosize(); submit(text);
+    });
+    query.addEventListener('input', autosize);
+    query.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); } });
+    document.querySelectorAll('.card').forEach(card => card.addEventListener('click', () => {
+      query.value = card.lastChild.textContent.trim(); form.requestSubmit();
+    }));
+    document.querySelector('#reset').addEventListener('click', () => location.reload());
+    fetch('/api/health').then(r => r.json()).then(status => {
+      document.querySelector('#statusDot').classList.add('ok');
+      document.querySelector('#statusText').textContent = status.demo_mode ? 'Demo mode · add API keys' : (status.rag_ready ? 'All services ready' : 'API ready · index required');
+    }).catch(() => {
+      document.querySelector('#statusDot').classList.add('bad');
+      document.querySelector('#statusText').textContent = 'Service unavailable';
+    });
+  </script>
+</body>
+</html>

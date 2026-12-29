@@ -1,0 +1,266 @@
+[
+  {
+    "id": "2005.11401",
+    "topic": "rag"
+  },
+  {
+    "id": "2310.11511",
+    "topic": "rag"
+  },
+  {
+    "id": "2312.10997",
+    "topic": "rag"
+  },
+  {
+    "id": "2401.15884",
+    "topic": "rag"
+  },
+  {
+    "id": "2404.16130",
+    "topic": "rag"
+  },
+  {
+    "id": "2305.06983",
+    "topic": "rag"
+  },
+  {
+    "id": "2212.10509",
+    "topic": "rag"
+  },
+  {
+    "id": "2302.00083",
+    "topic": "rag"
+  },
+  {
+    "id": "2403.10131",
+    "topic": "rag"
+  },
+  {
+    "id": "2307.03172",
+    "topic": "rag"
+  },
+  {
+    "id": "2310.04408",
+    "topic": "rag"
+  },
+  {
+    "id": "2305.14283",
+    "topic": "rag"
+  },
+  {
+    "id": "2004.04906",
+    "topic": "retrieval"
+  },
+  {
+    "id": "2002.08909",
+    "topic": "retrieval"
+  },
+  {
+    "id": "2112.04426",
+    "topic": "retrieval"
+  },
+  {
+    "id": "2208.03299",
+    "topic": "retrieval"
+  },
+  {
+    "id": "2212.10496",
+    "topic": "retrieval"
+  },
+  {
+    "id": "2007.01282",
+    "topic": "retrieval"
+  },
+  {
+    "id": "2312.06648",
+    "topic": "retrieval"
+  },
+  {
+    "id": "2210.03629",
+    "topic": "agents"
+  },
+  {
+    "id": "2303.11366",
+    "topic": "agents"
+  },
+  {
+    "id": "2304.03442",
+    "topic": "agents"
+  },
+  {
+    "id": "2305.16291",
+    "topic": "agents"
+  },
+  {
+    "id": "2308.11432",
+    "topic": "agents"
+  },
+  {
+    "id": "2309.07864",
+    "topic": "agents"
+  },
+  {
+    "id": "2310.08560",
+    "topic": "agents"
+  },
+  {
+    "id": "2405.15793",
+    "topic": "agents"
+  },
+  {
+    "id": "2308.08155",
+    "topic": "multi-agent"
+  },
+  {
+    "id": "2308.00352",
+    "topic": "multi-agent"
+  },
+  {
+    "id": "2303.17760",
+    "topic": "multi-agent"
+  },
+  {
+    "id": "2307.07924",
+    "topic": "multi-agent"
+  },
+  {
+    "id": "2305.14325",
+    "topic": "multi-agent"
+  },
+  {
+    "id": "2308.07201",
+    "topic": "multi-agent"
+  },
+  {
+    "id": "2402.01680",
+    "topic": "multi-agent"
+  },
+  {
+    "id": "2302.04761",
+    "topic": "tool-use"
+  },
+  {
+    "id": "2305.15334",
+    "topic": "tool-use"
+  },
+  {
+    "id": "2307.16789",
+    "topic": "tool-use"
+  },
+  {
+    "id": "2303.17580",
+    "topic": "tool-use"
+  },
+  {
+    "id": "2112.09332",
+    "topic": "tool-use"
+  },
+  {
+    "id": "2210.03350",
+    "topic": "tool-use"
+  },
+  {
+    "id": "2201.11903",
+    "topic": "reasoning"
+  },
+  {
+    "id": "2203.11171",
+    "topic": "reasoning"
+  },
+  {
+    "id": "2305.10601",
+    "topic": "reasoning"
+  },
+  {
+    "id": "2205.11916",
+    "topic": "reasoning"
+  },
+  {
+    "id": "2211.10435",
+    "topic": "reasoning"
+  },
+  {
+    "id": "2305.20050",
+    "topic": "reasoning"
+  },
+  {
+    "id": "2310.03714",
+    "topic": "reasoning"
+  },
+  {
+    "id": "2309.15217",
+    "topic": "evaluation"
+  },
+  {
+    "id": "2306.05685",
+    "topic": "evaluation"
+  },
+  {
+    "id": "2308.03688",
+    "topic": "evaluation"
+  },
+  {
+    "id": "2310.06770",
+    "topic": "evaluation"
+  },
+  {
+    "id": "2311.09476",
+    "topic": "evaluation"
+  },
+  {
+    "id": "2107.03374",
+    "topic": "code"
+  },
+  {
+    "id": "2308.12950",
+    "topic": "code"
+  },
+  {
+    "id": "2203.02155",
+    "topic": "alignment"
+  },
+  {
+    "id": "2305.18290",
+    "topic": "alignment"
+  },
+  {
+    "id": "2212.08073",
+    "topic": "alignment"
+  },
+  {
+    "id": "1706.03762",
+    "topic": "foundation-models"
+  },
+  {
+    "id": "2005.14165",
+    "topic": "foundation-models"
+  },
+  {
+    "id": "2302.13971",
+    "topic": "foundation-models"
+  },
+  {
+    "id": "2307.09288",
+    "topic": "foundation-models"
+  },
+  {
+    "id": "2001.08361",
+    "topic": "foundation-models"
+  },
+  {
+    "id": "2203.15556",
+    "topic": "foundation-models"
+  },
+  {
+    "id": "2106.09685",
+    "topic": "foundation-models"
+  },
+  {
+    "id": "2305.14314",
+    "topic": "foundation-models"
+  },
+  {
+    "id": "2210.11416",
+    "topic": "foundation-models"
+  }
+]
